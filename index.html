@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -786,13 +785,13 @@ async function ambil() {
     let outputDoc = parser.parseFromString(originalHTML, "text/html");
 
     if ($("optCSS").checked && hasil.css) {
-      const style = doc.createElement("style");
+      const style = outputDoc.createElement("style");
       style.textContent = hasil.css;
       outputDoc.head.appendChild(style);
     }
 
     if ($("optJS").checked && hasil.js) {
-      const script = doc.createElement("script");
+      const script = outputDoc.createElement("script");
       script.textContent = hasil.js;
       script.setAttribute("data-tama-extracted", "true");
       outputDoc.body.appendChild(script);
@@ -811,10 +810,10 @@ async function ambil() {
       hasil.html ? "01" : "00";
 
     $("cssCount").textContent =
-      hasil.css ? hasil.css.split("/* FILE:").length - 1 : "00";
+      hasil.css ? String(hasil.css.split("/* FILE:").length - 1).padStart(2, "0") : "00";
 
     $("jsCount").textContent =
-      hasil.js ? hasil.js.split("/* FILE:").length - 1 : "00";
+      hasil.js ? String(hasil.js.split("/* FILE:").length - 1).padStart(2, "0") : "00";
 
     $("results").style.display = "block";
 
@@ -848,7 +847,9 @@ function gantiTab(tab, element) {
     x.classList.remove("active")
   );
 
-  element.classList.add("active");
+  if (element) {
+    element.classList.add("active");
+  }
 
   $("codeArea").style.display = "block";
   $("previewWrap").style.display = "none";
@@ -965,4 +966,3 @@ function download() {
 </script>
 </body>
 </html>
-```
