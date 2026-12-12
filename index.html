@@ -548,7 +548,12 @@ footer {
 <div class="toast" id="toast"></div>
 
 <script>
-const PROXY = "https://api.allorigins.win/raw?url=";
+const PROXIES = [
+  "https://api.allorigins.win/raw?url=",
+  "https://api.codetabs.com/v1/proxy?quest=",
+  "https://corsproxy.io/?url=",
+  "https://api.allorigins.win/get?url="
+];
 
 let hasil = {
   html: "",
@@ -612,23 +617,41 @@ function validasiURL(value) {
 }
 
 async function ambilFile(url) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+  let lastError = null;
 
-  try {
-    const response = await fetch(
-      PROXY + encodeURIComponent(url),
-      { signal: controller.signal }
-    );
+  for (let i = 0; i < PROXIES.length; i++) {
+    const proxyUrl = PROXIES[i] + encodeURIComponent(url);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
 
-    if (!response.ok) {
-      throw new Error("HTTP " + response.status);
+    try {
+      const response = await fetch(proxyUrl, { signal: controller.signal });
+      clearTimeout(timeout);
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      if (PROXIES[i].includes("/get?url=")) {
+        const data = await response.json();
+        if (data && data.contents) return data.contents;
+        throw new Error("Format /get tidak valid");
+      }
+
+      const text = await response.text();
+      if (!text || text.length < 10) {
+        throw new Error("Respon kosong dari proxy");
+      }
+      return text;
+
+    } catch (e) {
+      clearTimeout(timeout);
+      lastError = e;
+      continue;
     }
-
-    return await response.text();
-  } finally {
-    clearTimeout(timeout);
   }
+
+  throw lastError || new Error("Semua proxy gagal");
 }
 
 async function ambil() {
