@@ -1,6 +1,6 @@
 # TAMA AMBIL HTML PRO
 
-\<p align="center">
+<p align="center">
 &#x20; \<img src="[https://img.shields.io/badge/TAMA-TOOLS-64e6b2?style=for-the-badge&labelColor=10141c](https://img.shields.io/badge/TAMA-TOOLS-64e6b2?style=for-the-badge\&labelColor=10141c)" />
 &#x20; \<img src="[https://img.shields.io/badge/VERSION-2.0%20PRO-192231?style=for-the-badge](https://img.shields.io/badge/VERSION-2.0%20PRO-192231?style=for-the-badge)" />
 &#x20; \<img src="[https://img.shields.io/badge/PLATFORM-WEB-64e6b2?style=for-the-badge&labelColor=10141c](https://img.shields.io/badge/PLATFORM-WEB-64e6b2?style=for-the-badge\&labelColor=10141c)" />
