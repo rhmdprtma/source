@@ -550,9 +550,12 @@ footer {
 <script>
 const PROXIES = [
   "https://api.allorigins.win/raw?url=",
-  "https://api.codetabs.com/v1/proxy?quest=",
   "https://corsproxy.io/?url=",
-  "https://api.allorigins.win/get?url="
+  "https://api.codetabs.com/v1/proxy?quest=",
+  "https://thingproxy.freeboard.io/fetch/",
+  "https://cors.eu.org/",
+  "https://api.allorigins.win/get?url=",
+  "https://proxy.corsfix.com/?"
 ];
 
 let hasil = {
@@ -622,25 +625,38 @@ async function ambilFile(url) {
   for (let i = 0; i < PROXIES.length; i++) {
     const proxyUrl = PROXIES[i] + encodeURIComponent(url);
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), 20000);
 
     try {
+      status("Mencoba proxy " + (i + 1) + " / " + PROXIES.length + "...", 10);
+
       const response = await fetch(proxyUrl, { signal: controller.signal });
       clearTimeout(timeout);
 
       if (!response.ok) {
-        throw new Error("HTTP " + response.status);
+        throw new Error("HTTP " + response.status + " dari proxy " + (i + 1));
       }
 
-      if (PROXIES[i].includes("/get?url=")) {
-        const data = await response.json();
-        if (data && data.contents) return data.contents;
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+
+      if (PROXIES[i].includes("/get?url=") || contentType.includes("application/json")) {
+        const textAwal = await response.text();
+        try {
+          const data = JSON.parse(textAwal);
+          if (data && data.contents) {
+            if (data.contents.length < 10) throw new Error("Isi kosong");
+            return data.contents;
+          }
+        } catch (e) {
+          if (e.message === "Isi kosong") throw e;
+        }
+        if (textAwal && textAwal.length > 10 && textAwal.includes("<")) return textAwal;
         throw new Error("Format /get tidak valid");
       }
 
       const text = await response.text();
       if (!text || text.length < 10) {
-        throw new Error("Respon kosong dari proxy");
+        throw new Error("Respon kosong dari proxy " + (i + 1));
       }
       return text;
 
@@ -651,7 +667,7 @@ async function ambilFile(url) {
     }
   }
 
-  throw lastError || new Error("Semua proxy gagal");
+  throw lastError || new Error("Semua proxy gagal - coba lagi / ganti jaringan");
 }
 
 async function ambil() {
@@ -750,7 +766,6 @@ async function ambil() {
       }
     }
 
-    // Batasi jumlah file dan ukuran respons.
     const daftar = unique.slice(0, 30);
     const total = daftar.length;
 
@@ -804,7 +819,6 @@ async function ambil() {
       selesai++;
     }
 
-    // Tampilkan stylesheet dan script inline pada HTML hasil.
     let outputDoc = parser.parseFromString(originalHTML, "text/html");
 
     if ($("optCSS").checked && hasil.css) {
@@ -855,7 +869,7 @@ async function ambil() {
     });
 
   } catch (error) {
-    status("Gagal mengambil website.", 0);
+    status("Gagal mengambil website: " + (error.message || ""), 0);
     toast(error.message || "Terjadi kesalahan.");
   } finally {
     sibuk = false;
@@ -935,10 +949,8 @@ function preview() {
     "text/html"
   );
 
-  // Jangan jalankan JavaScript sumber dalam preview.
   doc.querySelectorAll("script").forEach(s => s.remove());
 
-  // Preview tidak memuat aset eksternal.
   doc.querySelectorAll(
     'link[rel="stylesheet"], link[rel="preload"], link[rel="modulepreload"]'
   ).forEach(s => s.remove());
