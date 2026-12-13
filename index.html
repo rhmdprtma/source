@@ -550,12 +550,9 @@ footer {
 <script>
 const PROXIES = [
   "https://api.allorigins.win/raw?url=",
+  "https://api.cors.lol/?url=",
   "https://corsproxy.io/?url=",
-  "https://api.codetabs.com/v1/proxy?quest=",
-  "https://thingproxy.freeboard.io/fetch/",
-  "https://cors.eu.org/",
-  "https://api.allorigins.win/get?url=",
-  "https://proxy.corsfix.com/?"
+  "https://api.codetabs.com/v1/proxy?quest="
 ];
 
 let hasil = {
@@ -628,30 +625,11 @@ async function ambilFile(url) {
     const timeout = setTimeout(() => controller.abort(), 20000);
 
     try {
-      status("Mencoba proxy " + (i + 1) + " / " + PROXIES.length + "...", 10);
-
       const response = await fetch(proxyUrl, { signal: controller.signal });
       clearTimeout(timeout);
 
       if (!response.ok) {
         throw new Error("HTTP " + response.status + " dari proxy " + (i + 1));
-      }
-
-      const contentType = (response.headers.get("content-type") || "").toLowerCase();
-
-      if (PROXIES[i].includes("/get?url=") || contentType.includes("application/json")) {
-        const textAwal = await response.text();
-        try {
-          const data = JSON.parse(textAwal);
-          if (data && data.contents) {
-            if (data.contents.length < 10) throw new Error("Isi kosong");
-            return data.contents;
-          }
-        } catch (e) {
-          if (e.message === "Isi kosong") throw e;
-        }
-        if (textAwal && textAwal.length > 10 && textAwal.includes("<")) return textAwal;
-        throw new Error("Format /get tidak valid");
       }
 
       const text = await response.text();
